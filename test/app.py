@@ -11,13 +11,15 @@ with ui.tabs().classes("w-full bg-gray-800 text-white") as tabs:
     inv_tab = ui.tab("Inventory", icon="inventory")
     proj_tab = ui.tab("Project Hub", icon="build")
 
+refreshers = []
+
 with ui.tab_panels(tabs, value=inv_tab).classes(
     "w-full p-6 bg-gray-900 text-white min-h-[80vh]"
 ):
     with ui.tab_panel(inv_tab):
-        refresh_inventory = render_inventory_tab()
+        render_inventory_tab(refreshers)
 
     with ui.tab_panel(proj_tab):
-        render_projects_tab(refresh_inventory)
+        render_projects_tab(refreshers)
 
 ui.run(port=8080, reload=True)

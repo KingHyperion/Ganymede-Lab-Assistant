@@ -25,7 +25,7 @@ def render_inventory_tab(refreshers):
     with ui.row().classes("w-full items-center justify-between mb-4 gap-4"):
         search_query = ui.input(
             placeholder="Search by name, category, bin, project, or tags..."
-        ).props('dark input-class="text-white')
+        ).props('dark input-class="text-white"')
         ui.button("Add item", icon="add", on_click=lambda: open_add_dialog()).classes(
             "bg-purple-600 text-white"
         )
@@ -93,14 +93,12 @@ def render_inventory_tab(refreshers):
         ui.dialog() as add_dialog,
         ui.card().classes("bg-gray-800 text-white p-6 w-[450px]"),
     ):
-        dialog_title = (
-            ui.input(label="Item Description / Name")
-            .props("dark")
-            .classes("w-full mb-2")
+        dialog_title = ui.label("Add New Inventory Item").classes(
+            "text-xl font-bold text-purple-300 mb-4"
         )
 
         name_input = (
-            ui.input(lavel="Item Description/ Name")
+            ui.input(label="Item Description/ Name")
             .props("dark")
             .classes("w-full mb-2")
         )
@@ -213,18 +211,18 @@ def render_inventory_tab(refreshers):
             if editing["id"] is None:
                 add_new_inventory_item(
                     name=name_input.value,
-                    category=cat_input.vlaue,
+                    category=cat_input.value,
                     stock=stock_values,
                     unit=unit_input.value,
                     bin_loc=bin_input.value,
                     tags=tags_input.value,
                 )
-                ui.notify(f"Added {name_input.vlaue}!", color="positive")
+                ui.notify(f"Added {name_input.value}!", color="positive")
             else:
                 update_inventory_item(
                     editing["id"],
                     name=name_input.value,
-                    category=cat_input.vlaue,
+                    category=cat_input.value,
                     stock=stock_values,
                     unit=unit_input.value,
                     bin_loc=bin_input.value,
@@ -327,18 +325,13 @@ def render_inventory_tab(refreshers):
             .props("dark")
             .classes("w-full mb-2")
         )
-        new_unit_name = (
-            ui.input(label="Unit name (e.g, spools, meters)")
-            .props("dark")
-            .classes("w-full mb-2")
-        )
         new_unit_measure = (
             ui.input(label="Measure (e.g. g, mL, m) - optional")
             .props("dark")
             .classes("w-full mb-2")
         )
         new_unit_individual = ui.checkbox(
-            "Track each entry seperately (like spools or bottles)"
+            "Track each entry separately (like spools or bottles)"
         ).classes("mb-4")
 
         def save_new_unit():
