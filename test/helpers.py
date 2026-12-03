@@ -196,3 +196,36 @@ def add_new_project(name, category, status, supplies, tags):
     projects.append(new_project)
     save_data()
     return new_project
+
+
+def build_workshop_summary():
+    lines = [
+        "You are the assistant inside a maker lab dashboard. Below is the user's current inventory and projects. "
+        "Use it when answering questions about their parts, supplies, and projects, and say so if something is not listed.",
+        "",
+        "INVENTORY:",
+    ]
+    if not inventory:
+        lines.append("(empty)")
+    for item in inventory:
+        parts = [
+            f"- {item['name']}",
+            f"category: {item.get('category') or 'none'}",
+            f"qty: {format_quantity(item)}",
+            f"bin: {item.get('bin') or 'none'}",
+        ]
+        if item.get("tags"):
+            parts.append("tags: " + ", ".join(item["tags"]))
+        lines.append(" | ".join(parts))
+
+    lines.append("")
+    lines.append("PROJECTS:")
+    if not projects:
+        lines.append("(none)")
+    for p in projects:
+        supplies = ", ".join(get_item_name(s) for s in p.get("supplies", [])) or "none"
+        lines.append(
+            f"- {p['name']} | status: {p.get('status') or 'none'} | "
+            f"category: {p.get('category') or 'none'} | supplies: {supplies}"
+        )
+    return "\n".join(lines)
