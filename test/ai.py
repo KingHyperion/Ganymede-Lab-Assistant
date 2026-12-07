@@ -21,6 +21,7 @@ default_settings = {
     "api_base_url": "",
     "api_key": "",
     "api_model": "",
+    "ollama_keep_alive": "5m",
     "use_workshop_context": True,
 }
 
@@ -33,6 +34,10 @@ def load_settings():
                 settings.update(json.load(f))
         except (json.JSONDecodeError, OSError):
             pass
+    if settings["provider"] not in ("ollama", "api"):
+        settings["provider"] = "ollama"
+    if settings["ollama_keep_alive"] not in keep_alive_choices:
+        settings["ollama_keep_alive"] = "5m"
     return settings
 
 
@@ -57,6 +62,30 @@ def describe_model(settings):
     return f"Model: {settings['api_model']}"
 
 
+keep_alive_choices = {
+    "0": "Right after each reply",
+    "1m": "After 1 minute idle",
+    "5m": "After 5 minutes idle (Ollama's default)",
+    "30m": "After 30 minutes idle",
+    "default": "Let Ollama decide (don't override)",
+}
+
+
+def get_keep_alive(settings):
+    choice = settings.get("ollama_keep_alive", "5m")
+    if choice == "default":
+        return None
+    if choice == "0":
+        return 0
+    return choice
+
+
+async def unload_ollama_model(model):
+    if not ollama_installed:
+        raise RuntimeError("The ollama Python package is not installed.")
+    await AsyncClient().generate(model=model, keep_alive=0)
+
+
 async def list_ollama_models():
     if not ollama_installed:
         raise RuntimeError("The ollama Python package is not installed.")
@@ -71,11 +100,13 @@ async def list_ollama_models():
     return names
 
 
-async def stream_ollama(model, messages):
+async def stream_ollama(model, messages, keep_alive=None):
     if not ollama_installed:
         raise RuntimeError("The ollama Python package is not installed.")
     client = AsyncClient()
-    async for part in await client.chat(model=model, messages=messages, stream=True):
+    async for part in await client.chat(
+        model=model, messages=messages, stream=True, keep_alive=keep_alive
+    ):
         piece = part["message"]["content"]
         if piece:
             yield piece
@@ -106,7 +137,9 @@ async def stream_openai_compatible(base_url, api_key, model, messages):
 
 async def stream_chat(settings, messages):
     if settings["provider"] == "ollama":
-        async for piece in stream_ollama(settings["ollama_model"], messages):
+        async for piece in stream_ollama(
+            settings["ollama_model"], messages, get_keep_alive(settings)
+        ):
             yield piece
     else:
         async for piece in stream_openai_compatible(

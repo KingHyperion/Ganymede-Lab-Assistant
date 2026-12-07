@@ -1,15 +1,18 @@
 from nicegui import ui
 from tab_inventory import render_inventory_tab
 from tab_projects import render_projects_tab
+from tab_ai import render_ai_tab
 
 ui.colors(primary="#a78bfa")
 
 with ui.header().classes("bg-gray-900 text-white items-center justify-between px-6"):
     ui.label("Maker Lab Hub & Assistant").classes("text-xl font-bold")
+    model_badge = ui.label("").classes("text-sm text-purple-300")
 
 with ui.tabs().classes("w-full bg-gray-800 text-white") as tabs:
     inv_tab = ui.tab("Inventory", icon="inventory")
     proj_tab = ui.tab("Project Hub", icon="build")
+    ai_tab = ui.tab("AI Assistant", icon="smart_toy")
 
 refreshers = []
 
@@ -21,5 +24,8 @@ with ui.tab_panels(tabs, value=inv_tab).classes(
 
     with ui.tab_panel(proj_tab):
         render_projects_tab(refreshers)
+
+    with ui.tab_panel(ai_tab):
+        render_ai_tab(model_badge)
 
 ui.run(port=8080, reload=True)

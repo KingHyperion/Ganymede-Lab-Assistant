@@ -5,12 +5,14 @@ from ai import (
     save_settings,
     is_configured,
     describe_model,
+    keep_alive_choices,
     list_ollama_models,
     stream_chat,
     list_chats,
     load_chat,
     save_chat,
     delete_chat,
+    unload_ollama_model,
 )
 from helpers import build_workshop_summary
 
@@ -53,6 +55,21 @@ def render_ai_tab(model_badge):
                         "Refresh", icon="refresh", on_click=lambda: refresh_models()
                     ).props("flat").classes("text-purple-300")
                 status_label = ui.label("").classes("text-xs text-gray-400")
+                with ui.row().classes("w-full items-center gap-2"):
+                    keep_alive_select = (
+                        ui.select(
+                            label="Free the model from VRAM",
+                            options=keep_alive_choices,
+                            value=settings["ollama_keep_alive"],
+                        )
+                        .props("dark")
+                        .classes("flex-grow")
+                    )
+                    ui.button(
+                        "Unload now",
+                        icon="eject",
+                        on_click=lambda: unload_model_now(),
+                    ).props("flat").classes("text-purple-300")
 
             api_section = ui.column().classes("w-full gap-2")
             with api_section:
@@ -164,6 +181,20 @@ def render_ai_tab(model_badge):
         saved = settings["ollama_model"]
         model_select.set_options(names, value=saved if saved in names else None)
 
+    async def unload_model_now():
+        if chat_state["busy"]:
+            ui.notify("Wait for the reply to finish first.", color="warning")
+            return
+        model = model_select.value or settings["ollama_model"]
+        if not model:
+            ui.notify("No model selected.", color="warning")
+            return
+        try:
+            await unload_ollama_model(model)
+            ui.notify(f"{model} unloaded from memory.", color="positive")
+        except Exception:
+            ui.notify("Couldn't reach Ollama to unload the model.", color="negative")
+
     async def on_provider_change():
         show_provider_sections()
         if provider_toggle.value == "ollama":
@@ -173,6 +204,7 @@ def render_ai_tab(model_badge):
 
     def save_ai_settings():
         settings["provider"] = provider_toggle.value
+        settings["ollama_keep_alive"] = keep_alive_select.value
         if model_select.value:
             settings["ollama_model"] = model_select.value
         settings["api_base_url"] = (base_url_input.value or "").strip()
