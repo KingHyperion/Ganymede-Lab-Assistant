@@ -98,7 +98,7 @@ def render_inventory_tab(refreshers):
         )
 
         name_input = (
-            ui.input(label="Item Description/ Name")
+            ui.input(label="Item Description / Name")
             .props("dark")
             .classes("w-full mb-2")
         )
