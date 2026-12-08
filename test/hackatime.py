@@ -198,3 +198,6 @@ def describe_project_stats(name, stats):
         return f"Hackatime: no activity found for '{name}' yet"
     return (
         f"Hackatime: {format_duration(entry['total_seconds'])} total\n"
+        f"Today: {format_duration(entry['today_seconds'])} | "
+        f"Last active: {format_ago(entry['last_active'])}"
+    )
