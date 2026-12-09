@@ -157,7 +157,9 @@ def get_project_by_id(project_id):
     return None
 
 
-def update_project(project_id, name, category, status, supplies, tags):
+def update_project(
+    project_id, name, category, status, supplies, tags, hackatime_project=""
+):
     p = get_project_by_id(project_id)
     if p is None:
         return None
@@ -166,6 +168,7 @@ def update_project(project_id, name, category, status, supplies, tags):
     p["status"] = status
     p["supplies"] = list(supplies)
     p["tags"] = list(tags)
+    p["hackatime_project"] = (hackatime_project or "").strip()
     save_data()
     return p
 
@@ -183,7 +186,7 @@ def refresh_all(refreshers):
         refresh()
 
 
-def add_new_project(name, category, status, supplies, tags):
+def add_new_project(name, category, status, supplies, tags, hackatime_project=""):
     new_project = {
         "id": new_id(),
         "name": name,
@@ -191,7 +194,7 @@ def add_new_project(name, category, status, supplies, tags):
         "status": status,
         "supplies": list(supplies),
         "tags": list(tags),
-        "hackatime_project": "",
+        "hackatime_project": (hackatime_project or "").strip(),
     }
     projects.append(new_project)
     save_data()

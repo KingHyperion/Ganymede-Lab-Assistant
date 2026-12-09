@@ -1,8 +1,20 @@
 {
   "units": [
-    { "name": "count", "measure": "units", "individual": false },
-    { "name": "spools", "measure": "g", "individual": true },
-    { "name": "bottles", "measure": "mL", "individual": true }
+    {
+      "name": "count",
+      "measure": "units",
+      "individual": false
+    },
+    {
+      "name": "spools",
+      "measure": "g",
+      "individual": true
+    },
+    {
+      "name": "bottles",
+      "measure": "mL",
+      "individual": true
+    }
   ],
   "inventory": [
     {
@@ -10,8 +22,14 @@
       "name": "Pi Pico 2 (RP2350) - Wireless - Pre-soldered",
       "category": "Microcontrollers",
       "unit": "count",
-      "stock": [4],
-      "tags": ["rp2350", "wireless", "soldered"],
+      "stock": [
+        4
+      ],
+      "tags": [
+        "rp2350",
+        "wireless",
+        "soldered"
+      ],
       "bin": "Pico Kit"
     },
     {
@@ -19,8 +37,14 @@
       "name": "PLA Filament - Bambu Labs - Sparkle Black",
       "category": "Filament",
       "unit": "spools",
-      "stock": [1000, 243],
-      "tags": ["pla", "bambu"],
+      "stock": [
+        1000,
+        243
+      ],
+      "tags": [
+        "pla",
+        "bambu"
+      ],
       "bin": "Filament Box"
     },
     {
@@ -28,8 +52,13 @@
       "name": "Isopropyl Alcohol 99% (500ml bottle)",
       "category": "Chemicals & Liquids",
       "unit": "bottles",
-      "stock": [500, 250],
-      "tags": ["cleaning"],
+      "stock": [
+        500,
+        250
+      ],
+      "tags": [
+        "cleaning"
+      ],
       "bin": "Chemical Shelf"
     },
     {
@@ -37,8 +66,12 @@
       "name": "22awg Breadboard Jumper Wires",
       "category": "Wires",
       "unit": "count",
-      "stock": [6],
-      "tags": ["jumper-wires"],
+      "stock": [
+        6
+      ],
+      "tags": [
+        "jumper-wires"
+      ],
       "bin": "Wire Box"
     },
     {
@@ -46,8 +79,13 @@
       "name": "Pi Pico (RP2040) - Pre-soldered",
       "category": "Microcontrollers",
       "unit": null,
-      "stock": [2],
-      "tags": ["rp2040", "soldered"],
+      "stock": [
+        2
+      ],
+      "tags": [
+        "rp2040",
+        "soldered"
+      ],
       "bin": "Pico Kit"
     },
     {
@@ -55,8 +93,12 @@
       "name": "SG90 Servo",
       "category": "Servos",
       "unit": null,
-      "stock": [2],
-      "tags": ["Servo"],
+      "stock": [
+        2
+      ],
+      "tags": [
+        "Servo"
+      ],
       "bin": "Elegoo Kit"
     },
     {
@@ -64,8 +106,13 @@
       "name": "Dowell Wire Strippers (10-22 AWG)",
       "category": "Tools",
       "unit": null,
-      "stock": [1],
-      "tags": ["Tool", "Electrical"],
+      "stock": [
+        1
+      ],
+      "tags": [
+        "Tool",
+        "Electrical"
+      ],
       "bin": "Mini Table Drawer"
     },
     {
@@ -73,8 +120,13 @@
       "name": "Dowell Wire Strippers (22-30 AWG)",
       "category": "Tools",
       "unit": null,
-      "stock": [1],
-      "tags": ["Tool", "Electrical"],
+      "stock": [
+        1
+      ],
+      "tags": [
+        "Tool",
+        "Electrical"
+      ],
       "bin": "Mini Table Drawer"
     }
   ],
@@ -84,9 +136,26 @@
       "name": "AI Spotlight",
       "category": "Hardware",
       "status": "In Progress",
-      "supplies": ["dd8493ac", "13a4b5c6", "e5f6a7b8"],
-      "tags": ["AI"],
+      "supplies": [
+        "dd8493ac",
+        "13a4b5c6",
+        "e5f6a7b8"
+      ],
+      "tags": [
+        "AI"
+      ],
       "hackatime_project": ""
+    },
+    {
+      "id": "52f594e5",
+      "name": "Ganymede: Lab Assistant",
+      "category": "Software",
+      "status": "In Progress",
+      "supplies": [],
+      "tags": [
+        "App"
+      ],
+      "hackatime_project": "Ganymede-Lab-Assistant"
     }
   ]
 }

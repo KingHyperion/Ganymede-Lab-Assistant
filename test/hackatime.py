@@ -1,15 +1,13 @@
 import asyncio
-import json
-import os
 import time
 from datetime import date, datetime, timezone
 from urllib.parse import quote
 
 import httpx
 
+from store import read_settings_file, write_settings_file
+
 base_url = "https://hackatime.hackclub.com"
-base_dir = os.path.dirname(os.path.abspath(__file__))
-key_file = os.path.join(base_dir, "hackatime.json")
 cache_seconds = 300
 
 user_cache = {"key": None, "who": None}
@@ -21,13 +19,7 @@ class HackatimeError(Exception):
 
 
 def load_key():
-    if not os.path.exists(key_file):
-        return ""
-    try:
-        with open(key_file, "r", encoding="utf-8") as f:
-            return json.load(f).get("api_key", "")
-    except (json.JSONDecodeError, OSError, AttributeError):
-        return ""
+    return str(read_settings_file().get("hackatime_api_key", ""))
 
 
 def clear_cache():
@@ -40,10 +32,9 @@ def clear_cache():
 
 
 def save_key(api_key):
-    temp_path = key_file + ".tmp"
-    with open(temp_path, "w", encoding="utf-8") as f:
-        json.dump({"api_key": api_key}, f)
-    os.replace(temp_path, key_file)
+    data = read_settings_file()
+    data["hackatime_api_key"] = api_key
+    write_settings_file(data)
     clear_cache()
 
 

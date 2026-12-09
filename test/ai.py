@@ -3,6 +3,7 @@ import os
 import uuid
 import httpx
 from datetime import datetime
+from store import read_settings_file, write_settings_file
 
 try:
     from ollama import AsyncClient
@@ -12,7 +13,6 @@ except ImportError:
     ollama_installed = False
 
 base_dir = os.path.dirname(os.path.abspath(__file__))
-settings_file = os.path.join(base_dir, "settings.json")
 chats_dir = os.path.join(base_dir, "chats")
 
 default_settings = {
@@ -28,12 +28,7 @@ default_settings = {
 
 def load_settings():
     settings = dict(default_settings)
-    if os.path.exists(settings_file):
-        try:
-            with open(settings_file, "r", encoding="utf-8") as f:
-                settings.update(json.load(f))
-        except (json.JSONDecodeError, OSError):
-            pass
+    settings.update(read_settings_file())
     if settings["provider"] not in ("ollama", "api"):
         settings["provider"] = "ollama"
     if settings["ollama_keep_alive"] not in keep_alive_choices:
@@ -42,10 +37,10 @@ def load_settings():
 
 
 def save_settings(settings):
-    temp_path = settings_file + ".tmp"
-    with open(temp_path, "w", encoding="utf-8") as f:
-        json.dump(settings, f, indent=2)
-    os.replace(temp_path, settings_file)
+    data = read_settings_file()
+    for key in default_settings:
+        data[key] = settings[key]
+    write_settings_file(data)
 
 
 def is_configured(settings):
@@ -204,7 +199,7 @@ def save_chat(chat_id, title, messages):
     now = datetime.now().isoformat(timespec="seconds")
     created = now
     if chat_id is None:
-        chat_id = uuid.uuid4.hex[:8]
+        chat_id = uuid.uuid4().hex[:8]
     else:
         existing = load_chat(chat_id)
         if existing:
