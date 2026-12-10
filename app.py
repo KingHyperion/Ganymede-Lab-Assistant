@@ -8,32 +8,43 @@ from tab_ai import render_ai_tab
 
 freeze_support()
 
-ui.colors(primary="#a78bfa")
 
-with ui.header().classes("bg-gray-900 text-white items-center justify-between px-6"):
-    ui.label("Maker Lab Hub & Assistant").classes("text-xl font-bold")
-    model_badge = ui.label("").classes("text-sm text-purple-300")
+def build_page():
+    ui.colors(primary="#a78bfa")
 
-with ui.tabs().classes("w-full bg-gray-800 text-white") as tabs:
-    inv_tab = ui.tab("Inventory", icon="inventory")
-    proj_tab = ui.tab("Project Hub", icon="build")
-    ai_tab = ui.tab("AI Assistant", icon="smart_toy")
+    with ui.header().classes(
+        "bg-gray-900 text-white items-center justify-between px-6"
+    ):
+        ui.label("Ganymede: Lab Assistant").classes("text-xl font-bold")
+        model_badge = ui.label("").classes("text-sm text-purple-300")
 
-refreshers = []
+    with ui.tabs().classes("w-full bg-gray-800 text-white") as tabs:
+        inv_tab = ui.tab("Inventory", icon="inventory")
+        proj_tab = ui.tab("Project Hub", icon="build")
+        ai_tab = ui.tab("AI Assistant", icon="smart_toy")
 
-with ui.tab_panels(tabs, value=inv_tab).classes(
-    "w-full p-6 bg-gray-900 text-white min-h-[80vh]"
-):
-    with ui.tab_panel(inv_tab):
-        render_inventory_tab(refreshers)
+    refreshers = []
 
-    with ui.tab_panel(proj_tab):
-        render_projects_tab(refreshers)
+    with ui.tab_panels(tabs, value=inv_tab).classes(
+        "w-full p-6 bg-gray-900 text-white min-h-[80vh]"
+    ):
+        with ui.tab_panel(inv_tab):
+            render_inventory_tab(refreshers)
 
-    with ui.tab_panel(ai_tab):
-        render_ai_tab(model_badge)
+        with ui.tab_panel(proj_tab):
+            render_projects_tab(refreshers)
 
-if getattr(sys, "frozen", False):
-    ui.run(title="Maker Lab Hub", port=native.find_open_port(), reload=False)
-else:
-    ui.run(title="Maker Lab Hub", port=8080, reload=True)
+        with ui.tab_panel(ai_tab):
+            render_ai_tab(model_badge)
+
+
+if __name__ in {"__main__", "__mp_main__"}:
+    if getattr(sys, "frozen", False):
+        ui.run(
+            build_page,
+            title="Ganymede: Lab Assistant",
+            port=native.find_open_port(),
+            reload=False,
+        )
+    else:
+        ui.run(build_page, title="Ganymede: Lab Assistant", port=8080, reload=True)
