@@ -1,7 +1,8 @@
 import json
 import os
+from store import data_dir
 
-data_file = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data.json")
+data_file = os.path.join(data_dir(), "data.json")
 
 available_tags = [
     "rp2040",
@@ -16,6 +17,11 @@ available_tags = [
 
 project_statuses = ["Planning", "In Progress", "Completed"]
 project_categories = ["Hardware", "Software"]
+default_units = [
+    {"name": "count", "measure": "units", "individual": False},
+    {"name": "spools", "measure": "g", "individual": True},
+    {"name": "bottles", "measure": "mL", "individual": True},
+]
 
 units = []
 inventory = []
@@ -24,15 +30,9 @@ projects = []
 
 def load_data(path=data_file):
     if not os.path.exists(path):
+        units.clear()
+        units.extend(dict(u) for u in default_units)
         return
-    with open(path, "r", encoding="utf-8") as f:
-        data = json.load(f)
-    units.clear()
-    units.extend(data.get("units", []))
-    inventory.clear()
-    inventory.extend(data.get("inventory", []))
-    projects.clear()
-    projects.extend(data.get("projects", []))
 
 
 def save_data(path=data_file):

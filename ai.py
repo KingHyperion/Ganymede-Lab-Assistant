@@ -3,7 +3,7 @@ import os
 import uuid
 import httpx
 from datetime import datetime
-from store import read_settings_file, write_settings_file
+from store import read_settings_file, write_settings_file, data_dir
 
 try:
     from ollama import AsyncClient
@@ -12,8 +12,7 @@ try:
 except ImportError:
     ollama_installed = False
 
-base_dir = os.path.dirname(os.path.abspath(__file__))
-chats_dir = os.path.join(base_dir, "chats")
+chats_dir = os.path.join(data_dir(), "chats")
 
 default_settings = {
     "provider": "ollama",

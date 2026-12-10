@@ -1,9 +1,17 @@
 import json
 import os
+import sys
 
-settings_file = os.path.join(
-    os.path.dirname(os.path.abspath(__file__)), "settings.json"
-)
+
+def data_dir():
+    if getattr(sys, "frozen", False):
+        folder = os.path.join(os.path.expanduser("~"), "Ganymede")
+        os.makedirs(folder, exist_ok=True)
+        return folder
+    return os.path.dirname(os.path.abspath(__file__))
+
+
+settings_file = os.path.join(data_dir(), "settings.json")
 
 
 def read_settings_file():
