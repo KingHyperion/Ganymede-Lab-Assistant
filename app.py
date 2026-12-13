@@ -5,6 +5,8 @@ from nicegui import native, ui
 from tab_inventory import render_inventory_tab
 from tab_projects import render_projects_tab
 from tab_ai import render_ai_tab
+from github_button import add_github_button
+from settings_panel import add_settings_panel
 
 freeze_support()
 
@@ -13,10 +15,13 @@ def build_page():
     ui.colors(primary="#a78bfa")
 
     with ui.header().classes(
-        "bg-gray-900 text-white items-center justify-between px-6"
+        "bg-gray-900 text-white items-center justify-between px-16"
     ):
         ui.label("Ganymede: Lab Assistant").classes("text-xl font-bold")
         model_badge = ui.label("").classes("text-sm text-purple-300")
+
+    add_github_button()
+    add_settings_panel()
 
     with ui.tabs().classes("w-full bg-gray-800 text-white") as tabs:
         inv_tab = ui.tab("Inventory", icon="inventory")
