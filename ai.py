@@ -13,6 +13,7 @@ except ImportError:
     ollama_installed = False
 
 chats_dir = os.path.join(data_dir(), "chats")
+ai_state = {"busy": False}
 
 default_settings = {
     "provider": "ollama",

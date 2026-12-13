@@ -1,6 +1,8 @@
 from nicegui import ui
 from config import app_name, app_version, repo_url
 from store import data_dir
+from settings_ai import build_ai_section
+from settings_hackatime import build_hackatime_section
 
 panel_width = "440px"
 
@@ -14,7 +16,7 @@ def placeholder_section(title, note):
     ui.label(note).classes("text-sm text-gray-400")
 
 
-def add_settings_panel():
+def add_settings_panel(refreshers):
     state = {"open": False, "full": False}
 
     gear = (
@@ -73,16 +75,10 @@ def add_settings_panel():
                     )
 
                 with ui.tab_panel(ai_tab):
-                    placeholder_section(
-                        "AI",
-                        "AI settings still live in the AI Assistant tab for now. They will move here soon.",
-                    )
+                    build_ai_section(refreshers)
 
                 with ui.tab_panel(hackatime_tab):
-                    placeholder_section(
-                        "Hackatime",
-                        "Your Hackatime key still lives in the Project Hub tab for now. It will move here soon.",
-                    )
+                    build_hackatime_section(refreshers)
 
                 with ui.tab_panel(data_tab):
                     ui.label("Data").classes("text-lg font-bold")
@@ -139,5 +135,20 @@ def add_settings_panel():
             state["open"] = False
         apply_state()
 
+    section_tab_map = {
+        "Appearance": appearance_tab,
+        "AI": ai_tab,
+        "Hackatime": hackatime_tab,
+        "Data": data_tab,
+        "About": about_tab,
+    }
+
+    def open_section(name):
+        tab = section_tab_map.get(name)
+        if tab is not None:
+            section_tabs.set_value(tab)
+        open_panel()
+
     ui.keyboard(on_key=handle_key)
     apply_state()
+    return open_section

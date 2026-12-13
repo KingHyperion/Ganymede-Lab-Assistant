@@ -20,15 +20,14 @@ def build_page():
         ui.label("Ganymede: Lab Assistant").classes("text-xl font-bold")
         model_badge = ui.label("").classes("text-sm text-purple-300")
 
+    refreshers = []
     add_github_button()
-    add_settings_panel()
+    open_settings = add_settings_panel(refreshers)
 
     with ui.tabs().classes("w-full bg-gray-800 text-white") as tabs:
         inv_tab = ui.tab("Inventory", icon="inventory")
         proj_tab = ui.tab("Project Hub", icon="build")
         ai_tab = ui.tab("AI Assistant", icon="smart_toy")
-
-    refreshers = []
 
     with ui.tab_panels(tabs, value=inv_tab).classes(
         "w-full p-6 bg-gray-900 text-white min-h-[80vh]"
@@ -40,7 +39,7 @@ def build_page():
             render_projects_tab(refreshers)
 
         with ui.tab_panel(ai_tab):
-            render_ai_tab(model_badge)
+            render_ai_tab(model_badge, refreshers, open_settings)
 
 
 if __name__ in {"__main__", "__mp_main__"}:

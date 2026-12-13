@@ -14,8 +14,6 @@ from helpers import (
 from hackatime import (
     HackatimeError,
     load_key,
-    save_key,
-    test_connection,
     fetch_project_names,
     get_project_stats,
     peek_cached_stats,
@@ -28,27 +26,6 @@ def render_projects_tab(refreshers):
 
     editing = {"id": None}
     hackatime_labels = {}
-
-    with ui.expansion("Hackatime settings", icon="schedule").classes(
-        "w-full bg-gray-800 text-white mb-4"
-    ):
-        with ui.column().classes("w-full p-4 gap-2"):
-            ui.label(
-                "Paste your API key from your Hackatime settings page. It is stored only on this computer."
-            ).classes("text-xs text-gray-400")
-            key_input = (
-                ui.input(
-                    label="Hackatime API key",
-                    value=load_key(),
-                    password=True,
-                    password_toggle_button=True,
-                )
-                .props("dark")
-                .classes("w-full")
-            )
-            ui.button(
-                "Save and test", icon="save", on_click=lambda: save_key_click()
-            ).classes("bg-purple-600 text-white")
 
     with ui.row().classes("items-center gap-2 mb-4"):
         ui.button(
@@ -80,7 +57,7 @@ def render_projects_tab(refreshers):
         key = load_key()
         name = p.get("hackatime_project")
         if not key:
-            return "Hackatime: not connected yet"
+            return "Hackatime: not connected yet (add your key in Settings)"
         if not name:
             return "Hackatime: not linked (edit this project to link one)"
         cached = peek_cached_stats(key, linked_names())
@@ -366,7 +343,7 @@ def render_projects_tab(refreshers):
     async def refresh_hackatime_click():
         if not load_key():
             ui.notify(
-                "Add your Hackatime API key first (Hackatime settings above).",
+                "Add your Hackatime API key first (gear icon, then Hackatime).",
                 color="warning",
             )
             return
@@ -382,22 +359,5 @@ def render_projects_tab(refreshers):
             ui.notify(
                 "Couldn't refresh Hackatime (see the project cards).", color="negative"
             )
-
-    async def save_key_click():
-        key = (key_input.value or "").strip()
-        save_key(key)
-        if not key:
-            ui.notify("Hackatime disconnected.", color="positive")
-            refresh_cards()
-            return
-        try:
-            who = await test_connection(key)
-        except HackatimeError as error:
-            ui.notify(f"Saved, but: {error}", color="negative")
-        except Exception:
-            ui.notify("Saved, but something unexpected went wrong.", color="negative")
-        else:
-            ui.notify(f"Connected to Hackatime as {who}", color="positive")
-        refresh_cards()
 
     refresh_cards()
