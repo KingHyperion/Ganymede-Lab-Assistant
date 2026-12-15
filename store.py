@@ -11,6 +11,14 @@ def data_dir():
     return os.path.dirname(os.path.abspath(__file__))
 
 
+def resource_path(name):
+    if getattr(sys, "frozen", False):
+        base = getattr(sys, "_MEAIPASS", os.path.dirname(sys.executable))
+    else:
+        base = os.path.dirname(os.path.abspath(__file__))
+    return os.path.join(base, name)
+
+
 settings_file = os.path.join(data_dir(), "settings.json")
 
 

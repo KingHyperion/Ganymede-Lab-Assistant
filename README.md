@@ -27,3 +27,7 @@ python app.py
 
 ## Build
 Install PyInstaller, and run 'build.py'. The completed build should appear in the 'dist/' folder.
+
+## Credits
+- Themes were adapted from the [Hackatime](https://github.com/hackclb/hackatime) dashboard (MIT license) and the Hack Club brand palette.
+- Font: [Figtree](https://github.com/erikennedy/figtree) (SIL Open Font License).

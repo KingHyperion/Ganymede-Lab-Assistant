@@ -33,6 +33,8 @@ cmd = [
     "--clean",
     "--add-data",
     f"{Path(nicegui.__file__).parent}{os.pathsep}nicegui",
+    "--add-data",
+    f"fonts{os.pathsep}fonts",
     "--collect-submodules",
     "pygments",
 ]

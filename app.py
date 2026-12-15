@@ -7,12 +7,13 @@ from tab_projects import render_projects_tab
 from tab_ai import render_ai_tab
 from github_button import add_github_button
 from settings_panel import add_settings_panel
+from theme import install_theme
 
 freeze_support()
 
 
 def build_page():
-    ui.colors(primary="#a78bfa")
+    install_theme()
 
     with ui.header().classes(
         "bg-gray-900 text-white items-center justify-between px-16"

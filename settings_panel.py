@@ -2,6 +2,7 @@ from nicegui import ui
 from config import app_name, app_version, repo_url
 from store import data_dir
 from settings_ai import build_ai_section
+from settings_appearance import build_appearance_section
 from settings_hackatime import build_hackatime_section
 
 panel_width = "440px"
@@ -31,7 +32,7 @@ def add_settings_panel(refreshers):
         .classes("gap-0 no-wrap")
         .style(
             "position: fixed; top: 0; left: 0; bottom: 0; max-width: 100vw; "
-            "z-index: 3000; background: #111827; color: white; overflow: hidden;"
+            "z-index: 3000; background: var(--gu-surface); color: var(--gy-text); overflow: hidden;"
         )
     )
 
@@ -39,7 +40,7 @@ def add_settings_panel(refreshers):
         with (
             ui.row()
             .classes("w-full items-center justify-between no-wrap p-4")
-            .style("border-bottom: 1px solid rgba(255, 255, 255, 0.12);")
+            .style("border-bottom: 1px solid var(--gy-border);")
         ):
             ui.label("Settings").classes("text-xl font-bold")
             with ui.row().classes("items-center gap-1 no-wrap"):
@@ -70,9 +71,7 @@ def add_settings_panel(refreshers):
                 "w-full bg-transparent text-white"
             ):
                 with ui.tab_panel(appearance_tab):
-                    placeholder_section(
-                        "Appearance", "Theme, colors, and fonts are coming soon."
-                    )
+                    build_appearance_section()
 
                 with ui.tab_panel(ai_tab):
                     build_ai_section(refreshers)
