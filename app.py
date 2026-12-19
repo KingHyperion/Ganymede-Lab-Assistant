@@ -7,7 +7,7 @@ from tab_projects import render_projects_tab
 from tab_ai import render_ai_tab
 from github_button import add_github_button
 from settings_panel import add_settings_panel
-from theme import install_theme
+from theme import install_theme, accent_heading
 
 freeze_support()
 
@@ -18,7 +18,7 @@ def build_page():
     with ui.header().classes(
         "bg-gray-900 text-white items-center justify-between px-16"
     ):
-        ui.label("Ganymede: Lab Assistant").classes("text-xl font-bold")
+        accent_heading("Ganymede:", "Lab Assistant", size="text-xl")
         model_badge = ui.label("").classes("text-sm text-purple-300")
 
     refreshers = []

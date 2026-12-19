@@ -12,6 +12,7 @@ from ai import (
     ai_state,
 )
 from helpers import build_workshop_summary
+from theme import accent_heading
 
 
 def render_ai_tab(model_badge, refreshers, open_settings):
@@ -30,8 +31,7 @@ def render_ai_tab(model_badge, refreshers, open_settings):
 
         # Main area
         with ui.column().classes("flex-grow gap-2"):
-            ui.label("AI Assistant").classes("text-2xl font-bold mb-2")
-
+            accent_heading("", "AI", "Assistant").classes("mb-2")
             setup_row = ui.row().classes("w-full items-center gap-3 mb-2")
             with setup_row:
                 ui.label(

@@ -2,6 +2,7 @@
 # Only the dark themes have been added for now, the light ones come with light mode.
 import json
 import os
+import re
 
 from nicegui import app, ui
 from store import read_settings_file, resource_path
@@ -173,26 +174,50 @@ def readable_text(background):
     return "#111111" if brightness > 150 else "#ffffff"
 
 
-def theme_variables(theme_value, accent=""):
+hex_color = re.compile(r"^#[0-9a-fA-F]{6}$")
+
+
+def theme_color(theme_value, key):
     theme = themes.get(theme_value) or themes[default_theme]
-    primary = accent or theme["primary"]
-    on_primary = readable_text(primary) if accent else theme["on_primary"]
+    value = theme.get(key, "")
+    if hex_color.match(str(value)):
+        return value
+    fallback = themes[default_theme][key]
+    print(
+        f"[theme] '{theme_value}' has an invalid '{key}' color ({value!r}); using {fallback}."
+    )
+    return fallback
+
+
+def theme_variables(theme_value, accent=""):
+    if not hex_color.match(str(accent)):
+        accent = ""
+
+    def get(key):
+        return theme_color(theme_value, key)
+
+    primary = accent or get("primary")
+    on_primary = readable_text(primary) if accent else get("on_primary")
     return {
-        "--gy-bg": theme["darker"],
-        "--gy-surface": theme["dark"],
-        "--gy-surface-2": theme["darkless"],
-        "--gy-text": theme["content"],
-        "--gy-muted": mix_colors(theme["content"], theme["dark"], 0.62),
-        "--gy-border": theme["border"],
+        "--gy-bg": get("darker"),
+        "--gy-surface": get("dark"),
+        "--gy-surface-2": get("darkless"),
+        "--gy-text": get("content"),
+        "--gy-muted": mix_colors(get("content"), get("dark"), 0.62),
+        "--gy-border": get("border"),
         "--gy-primary": primary,
         "--gy-on-primary": on_primary,
-        "--gy-info": theme["info"],
-        "--gy-success": theme["success"],
-        "--gy-warning": theme["warning"],
+        "--gy-info": get("info"),
+        "--gy-success": get("success"),
+        "--gy-warning": get("warning"),
         "--gy-danger": "#ec3750",
         "--q-primary": primary,
-        "--q-dark": theme["dark"],
-        "--q-dark-page": theme["darker"],
+        "--q-dark": get("dark"),
+        "--q-dark-page": get("darker"),
+        "--q-positive": get("success"),
+        "--q-negative": "#ec3750",
+        "--q-info": get("info"),
+        "--q-warning": get("warning"),
     }
 
 
@@ -212,19 +237,24 @@ body {{
 }}
 .q-card {{ border: 1px solid var(--gy-border); box-shadow: none; }}
 
+@layer overrides {{
 /* TEMPORARY: points the old hard-coded colors at the theme. Delete when the old tabs are replaced. */
 .bg-gray-900 {{ background-color: var(--gy-bg) !important; }}
 .bg-gray-800 {{ background-color: var(--gy-surface) !important; border: 1px solid var(--gy-border); }}
 .text-white {{ color: var(--gy-text) !important; }}
 .text-gray-300, .text-gray-400, .text-gray-500 {{ color: var(--gy-muted) !important; }}
 .text-purple-300, .text-purple-400 {{ color: var(--gy-primary) !important; }}
-.bg-purple-600, .bg-purple-700 {{
+.bg-purple-600, .bg-purple-700, .q-btn.bg-purple-600, .q-btn.bg-purple-700 {{
   background-color: var(--gy-primary) !important;
   color: var(--gy-on-primary) !important;
 }}
-.bg-red-600 {{ background-color: var(--gy-danger) !important; color: #ffffff !important; }}
+.bg-red-600, .q-btn.bg-red-600 {{ background-color: var(--gy-danger) !important; color: #ffffff !important; }}
 .text-red-300 {{ color: var(--gy-danger) !important; }}
 .text-yellow-300 {{ color: var(--gy-warning) !important; }}
+
+/* Accent: highlights a keyword or a value in the theme's primary color. */
+.gy-accent {{ color: var(--gy-primary) !important; }}
+}}
 """
 
 
@@ -237,16 +267,37 @@ def install_theme():
     variables = theme_variables(
         settings.get("theme", default_theme), settings.get("accent", "")
     )
+    page_variables = {k: v for k, v in variables.items() if not k.startswith("--q-")}
     ui.dark_mode(True)
-    ui.add_css(":root { " + variables_to_css(variables) + " }\n" + build_css())
+    ui.colors(
+        primary=variables["--q-primary"],
+        dark=variables["--q-dark"],
+        dark_page=variables["--q-dark-page"],
+        positive=variables["--q-positive"],
+        negative=variables["--q-negative"],
+        info=variables["--q-info"],
+        warning=variables["--q-warning"],
+    )
+    ui.add_css(":root { " + variables_to_css(page_variables) + " }\n" + build_css())
 
 
 def apply_theme_live(variables):
     ui.run_javascript(
-        "const style = document.documentElement.style; "
         f"const values = {json.dumps(variables)}; "
-        "for (const name in values) { style.setProperty(name, values[name]); }"
+        "for (const name in values) { "
+        "const target = name.startsWith('--q-') ? document.body.style : document.documentElement.style; "
+        "target.setProperty(name, values[name]); }"
     )
+
+
+def accent_heading(before, accent, after="", size="text-2xl"):
+    with ui.row().classes("items-baseline no-wrap gap-x-2") as row:
+        if before:
+            ui.label(before).classes(f"{size} font-bold")
+        ui.label(accent).classes(f"{size} font-bold gy-accent")
+        if after:
+            ui.label(after).classes(f"{size} font-bold")
+    return row
 
 
 fonts_folder = resource_path("fonts")

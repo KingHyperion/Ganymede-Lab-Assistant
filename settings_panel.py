@@ -32,7 +32,7 @@ def add_settings_panel(refreshers):
         .classes("gap-0 no-wrap")
         .style(
             "position: fixed; top: 0; left: 0; bottom: 0; max-width: 100vw; "
-            "z-index: 3000; background: var(--gu-surface); color: var(--gy-text); overflow: hidden;"
+            "z-index: 3000; background: var(--gy-surface, #17171d); color: var(--gy-text, #f5f5f5); overflow: hidden;"
         )
     )
 
@@ -40,7 +40,7 @@ def add_settings_panel(refreshers):
         with (
             ui.row()
             .classes("w-full items-center justify-between no-wrap p-4")
-            .style("border-bottom: 1px solid var(--gy-border);")
+            .style("border-bottom: 1px solid var(--gy-border, #333238);")
         ):
             ui.label("Settings").classes("text-xl font-bold")
             with ui.row().classes("items-center gap-1 no-wrap"):

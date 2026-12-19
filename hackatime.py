@@ -187,8 +187,16 @@ def describe_project_stats(name, stats):
     entry = stats.get(name)
     if entry is None or not entry["found"]:
         return f"Hackatime: no activity found for '{name}' yet"
-    return (
-        f"Hackatime: {format_duration(entry['total_seconds'])} total\n"
-        f"Today: {format_duration(entry['today_seconds'])} | "
-        f"Last active: {format_ago(entry['last_active'])}"
-    )
+    return [
+        [
+            ("Hackatime: ", False),
+            (format_duration(entry["total_seconds"]), True),
+            (" total", False),
+        ],
+        [
+            ("Today: ", False),
+            (format_duration(entry["today_seconds"]), True),
+            (" | Last active: ", False),
+            (format_ago(entry["last_active"]), False),
+        ],
+    ]

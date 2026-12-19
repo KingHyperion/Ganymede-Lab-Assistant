@@ -1,5 +1,6 @@
 from nicegui import ui
 from inventory import projects, project_statuses, project_categories
+from theme import accent_heading
 from helpers import (
     get_item_name,
     get_all_tags,
@@ -22,10 +23,10 @@ from hackatime import (
 
 
 def render_projects_tab(refreshers):
-    ui.label("Project Hub & Hackatime Stats").classes("text-2xl font-bold mb-4")
+    accent_heading("Project Hub &", "Hackatime", "Stats").classes("mb-4")
 
     editing = {"id": None}
-    hackatime_labels = {}
+    hackatime_boxes = {}
 
     with ui.row().classes("items-center gap-2 mb-4"):
         ui.button(
@@ -44,12 +45,26 @@ def render_projects_tab(refreshers):
             {p["hackatime_project"] for p in projects if p.get("hackatime_project")}
         )
 
-    def set_label(project_id, text):
-        label = hackatime_labels.get(project_id)
-        if label is None:
+    def render_lines(box, lines):
+        box.clear()
+        with box:
+            for line in lines:
+                with ui.row().classes("gap-0 items-baseline"):
+                    for text, accent in line:
+                        label = ui.label(text).classes(
+                            "text-xs whitespace-pre-wrap text-gray-300"
+                        )
+                        if accent:
+                            label.classes("gy-accent font-bold")
+
+    def set_label(project_id, content):
+        box = hackatime_boxes.get(project_id)
+        if box is None:
             return
+        if isinstance(content, str):
+            content = [[(line, False)] for line in content.split("\n")]
         try:
-            label.text = text
+            render_lines(box, content)
         except Exception:
             pass
 
@@ -66,7 +81,7 @@ def render_projects_tab(refreshers):
         return "Hackatime: loading..."
 
     def refresh_cards():
-        hackatime_labels.clear()
+        hackatime_boxes.clear()
         cards_container.clear()
         with cards_container:
             for p in projects:
@@ -104,12 +119,9 @@ def render_projects_tab(refreshers):
                     with ui.row().classes(
                         "mt-4 bg-gray-900 p-2 rounded items-start gap-2 w-full no-wrap"
                     ):
-                        ui.icon("code", color="purple")
-                        hackatime_labels[p["id"]] = ui.label(
-                            initial_hackatime_text(p)
-                        ).classes(
-                            "text-xs text-purple-300 font-mono whitespace-pre-line"
-                        )
+                        ui.icon("code").classes("gy-accent")
+                        hackatime_boxes[p["id"]] = ui.column().classes("gap-0")
+                        set_label(p["id"], initial_hackatime_text(p))
         ui.timer(0.1, update_hackatime, once=True)
 
     refreshers.append(refresh_cards)

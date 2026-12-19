@@ -1,5 +1,6 @@
 from nicegui import ui
 from inventory import inventory, units
+from theme import accent_heading
 from helpers import (
     format_quantity,
     get_projects_using_item,
@@ -17,8 +18,7 @@ from helpers import (
 
 
 def render_inventory_tab(refreshers):
-    ui.label("Workshop Inventory & Resources").classes("text-2xl font-bold mb-4")
-
+    accent_heading("Workshop", "Inventory", "& Resources").classes("mb-4")
     editing = {"id": None}
     stock_values = []
 
