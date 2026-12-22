@@ -237,6 +237,34 @@ body {{
 }}
 .q-card {{ border: 1px solid var(--gy-border); box-shadow: none; }}
 
+.gy-dashboard {{
+  display: grid;
+  width: 100%;
+  gap: 20px;
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+  height: calc(100vh - 150px);
+  min-height: 560px;
+}}
+.gy-widget {{
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  padding: 22px 26px;
+  overflow: auto;
+  background: var(--gy-surface);
+  border: 1px solid var(--gy-border);
+  border-radius: 24px;
+}}
+.gy-widget-projects {{ grid-column: 1; grid-row: 1; }}
+.gy-widget-hackatime {{ grid-column: 1; grid-row: 2; }}
+.gy-widget-inventory {{ grid-column: 2; grid-row: 1 / span 2; }}
+@media (max-width: 900px) {{
+  .gy-dashboard {{ grid-template-columns: minmax(0, 1fr); grid-template-rows: none; height: auto; }}
+  .gy-widget {{ min-height: 260px; }}
+  .gy-widget-projects, .gy-widget-hackatime, .gy-widget-inventory {{ grid-column: 1; grid-row: auto; }}
+}}
 @layer overrides {{
 /* TEMPORARY: points the old hard-coded colors at the theme. Delete when the old tabs are replaced. */
 .bg-gray-900 {{ background-color: var(--gy-bg) !important; }}

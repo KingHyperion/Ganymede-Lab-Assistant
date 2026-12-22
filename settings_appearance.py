@@ -7,6 +7,7 @@ from theme import (
     theme_variables,
     apply_theme_live,
 )
+from layout import get_layout, set_layout
 
 
 def build_appearance_section():
@@ -22,6 +23,16 @@ def build_appearance_section():
     accent_swatches = {}
 
     ui.label("Appearance").classes("text-lg font-bold")
+
+    ui.label("Layout").classes("text-sm text-gray-400 mt-2")
+    ui.toggle(
+        {"dashboard": "Dashboard", "classic": "Classic tabs"},
+        value=get_layout(),
+        on_change=lambda e: set_layout(e.value),
+    )
+    ui.label(
+        "The dashboard is being built step by step. Classic tabs has every feature in the meantime."
+    ).classes("text-xs text-gray-500")
 
     ui.label("Theme").classes("text-sm text-gray-400 mt-2")
     with ui.row().classes("w-full gap-2"):
