@@ -4,6 +4,7 @@ from store import data_dir
 from settings_ai import build_ai_section
 from settings_appearance import build_appearance_section
 from settings_hackatime import build_hackatime_section
+from settings_network import build_network_section, is_host_computer
 
 panel_width = "440px"
 
@@ -64,6 +65,7 @@ def add_settings_panel(refreshers):
                 appearance_tab = section_tab("Appearance")
                 ai_tab = section_tab("AI")
                 hackatime_tab = section_tab("Hackatime")
+                network_tab = section_tab("Network")
                 data_tab = section_tab("Data")
                 about_tab = section_tab("About")
 
@@ -74,10 +76,28 @@ def add_settings_panel(refreshers):
                     build_appearance_section()
 
                 with ui.tab_panel(ai_tab):
-                    build_ai_section(refreshers)
+                    if is_host_computer():
+                        build_ai_section(refreshers)
+                    else:
+                        placeholder_section(
+                            "AI", "Only the host computer can change this."
+                        )
 
                 with ui.tab_panel(hackatime_tab):
-                    build_hackatime_section(refreshers)
+                    if is_host_computer():
+                        build_hackatime_section(refreshers)
+                    else:
+                        placeholder_section(
+                            "Hackatime", "Only the host computer can change this."
+                        )
+
+                with ui.tab_panel(network_tab):
+                    if is_host_computer():
+                        build_network_section()
+                    else:
+                        placeholder_section(
+                            "Network", "Only the host computer can change this."
+                        )
 
                 with ui.tab_panel(data_tab):
                     ui.label("Data").classes("text-lg font-bold")
@@ -138,6 +158,7 @@ def add_settings_panel(refreshers):
         "Appearance": appearance_tab,
         "AI": ai_tab,
         "Hackatime": hackatime_tab,
+        "Network": network_tab,
         "Data": data_tab,
         "About": about_tab,
     }

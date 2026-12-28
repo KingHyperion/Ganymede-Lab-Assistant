@@ -1,6 +1,7 @@
 from nicegui import ui
 from store import read_settings_file, write_settings_file
 from theme import accent_heading
+from widget_projects import render_projects_widget
 from widget_inventory import render_inventory_widget
 
 
@@ -38,11 +39,11 @@ def placeholder_body(note):
 
 
 def build_dashboard(refreshers):
+    hovered = {"id": None, "listeners": []}
+
     with ui.element("div").classes("gy-dashboard"):
         with widget_card("gy-widget-projects", "Your", "Projects"):
-            placeholder_body(
-                "The compact projects list will be added in a future update."
-            )
+            render_projects_widget(refreshers, hovered)
 
         with widget_card("gy-widget-hackatime", "Coding", "Time"):
             placeholder_body(

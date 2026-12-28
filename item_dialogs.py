@@ -90,7 +90,7 @@ def build_item_dialogs(refreshers):
                 for index, value in enumerate(stock_values):
                     with ui.row().classes("w-full items-center gap-2"):
                         box = (
-                            ui.number(label=get_stock_label(index), value=value)
+                            ui.number(label=get_stock_label(index), value=value, min=0)
                             .props("dark")
                             .classes("flex-grow")
                         )
@@ -136,6 +136,9 @@ def build_item_dialogs(refreshers):
         def save_item():
             if not name_input.value:
                 ui.notify("Item name is required!", color="negative")
+                return
+            if any(v is not None and v < 0 for v in stock_values):
+                ui.notify("Quantity can't be negative!", color="negative")
                 return
             if editing["id"] is None:
                 add_new_inventory_item(

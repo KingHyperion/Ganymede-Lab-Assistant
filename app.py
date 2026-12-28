@@ -7,6 +7,7 @@ from tab_projects import render_projects_tab
 from tab_ai import render_ai_tab
 from github_button import add_github_button
 from settings_panel import add_settings_panel
+from settings_network import get_network, get_host, port_is_free
 from theme import install_theme, accent_heading
 from layout import get_layout, build_dashboard
 from ai import load_settings, describe_model
@@ -60,12 +61,23 @@ def build_page():
 
 
 if __name__ in {"__main__", "__mp_main__"}:
+    lan_access, port = get_network()
+    host = get_host(lan_access)
     if getattr(sys, "frozen", False):
+        if not port_is_free(host, port):
+            port = native.find_open_port()
         ui.run(
             build_page,
             title="Ganymede: Lab Assistant",
-            port=native.find_open_port(),
+            host=host,
+            port=port,
             reload=False,
         )
     else:
-        ui.run(build_page, title="Ganymede: Lab Assistant", port=8080, reload=True)
+        ui.run(
+            build_page,
+            title="Ganymede: Lab Assistant",
+            host=host,
+            port=port,
+            reload=True,
+        )

@@ -3,7 +3,6 @@ from inventory import (
     inventory,
     projects,
     units,
-    available_tags,
     project_categories,
     save_data,
 )
@@ -47,9 +46,9 @@ def get_item_name(item_id):
 
 
 def get_all_tags():
-    tags = set(available_tags)
-    for item in inventory:
-        tags.update(item.get("tags", []))
+    tags = set()
+    for entry in inventory + projects:
+        tags.update(entry.get("tags", []))
     return sorted(tags)
 
 
