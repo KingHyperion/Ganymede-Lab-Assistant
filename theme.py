@@ -265,6 +265,49 @@ body {{
   .gy-widget {{ min-height: 260px; }}
   .gy-widget-projects, .gy-widget-hackatime, .gy-widget-inventory {{ grid-column: 1; grid-row: auto; }}
 }}
+.gy-row {{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  cursor: pointer;
+}}
+.gy-row:hover {{ background: var(--gy-surface-2); }}
+.gy-row-main {{ flex: 1; min-width: 0; }}
+.gy-row-title {{
+  font-weight: 700;
+  font-size: 15px;
+  line-height: 1.25;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
+}}
+.gy-row-meta {{ font-size: 12px; color: var(--gy-muted); }}
+.gy-row-value {{
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--gy-primary);
+  text-align: right;
+  max-width: 45%;
+}}
+.gy-chip {{
+  border: 1px solid var(--gy-border);
+  border-radius: 999px;
+  padding: 2px 12px;
+  font-size: 12px;
+  color: var(--gy-muted);
+  cursor: pointer;
+}}
+.gy-chip:hover {{ border-color: var(--gy-primary); }}
+.gy-chip-active {{
+  background: var(--gy-primary);
+  border-color: var(--gy-primary);
+  color: var(--gy-on-primary);
+}}
+
 @layer overrides {{
 /* TEMPORARY: points the old hard-coded colors at the theme. Delete when the old tabs are replaced. */
 .bg-gray-900 {{ background-color: var(--gy-bg) !important; }}

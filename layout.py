@@ -1,6 +1,7 @@
 from nicegui import ui
 from store import read_settings_file, write_settings_file
 from theme import accent_heading
+from widget_inventory import render_inventory_widget
 
 
 def get_layout():
@@ -49,6 +50,4 @@ def build_dashboard(refreshers):
             )
 
         with widget_card("gy-widget-inventory", "Workshop", "Inventory"):
-            placeholder_body(
-                "The compact inventory list will be added in a future update."
-            )
+            render_inventory_widget(refreshers)
