@@ -138,6 +138,12 @@ def render_projects_widget(refreshers, hovered):
         for listener in hovered["listeners"]:
             listener(project["id"])
 
+    def clear_hovered():
+        hovered["id"] = None
+        hover_label.text = ""
+        for listener in hovered["listeners"]:
+            listener(None)
+
     def time_text(project):
         if not project.get("hackatime_project"):
             return "Not linked", ""
@@ -186,6 +192,7 @@ def render_projects_widget(refreshers, hovered):
                     lambda project_id=project["id"]: open_edit_dialog(project_id),
                 )
                 row.on("mouseenter", lambda project=project: set_hovered(project))
+                row.on("mouseleave", lambda: clear_hovered())
                 with row:
                     ui.element("div").style(
                         f"width: 10px; height: 10px; border-radius: 50%; "

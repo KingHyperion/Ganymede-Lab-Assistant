@@ -3,6 +3,7 @@ from store import read_settings_file, write_settings_file
 from theme import accent_heading
 from widget_projects import render_projects_widget
 from widget_inventory import render_inventory_widget
+from widget_hackatime import render_hackatime_widget
 
 
 def get_layout():
@@ -46,9 +47,7 @@ def build_dashboard(refreshers):
             render_projects_widget(refreshers, hovered)
 
         with widget_card("gy-widget-hackatime", "Coding", "Time"):
-            placeholder_body(
-                "Hackatime stats and graphs will be added in a future update."
-            )
+            render_hackatime_widget(refreshers, hovered)
 
         with widget_card("gy-widget-inventory", "Workshop", "Inventory"):
             render_inventory_widget(refreshers)
