@@ -3,7 +3,7 @@
 An interactive lab assistant made for makers. Part of Project: Ganymede, coded in Python.
 Track your makerspace inventory, plan projects, see your Hackatime coding time, and consult an AI assistant that can view your workshop. Your data stays on your computer, unless you use an external AI API.
 
-PUT SCREENSHOT HERE DONT FORGET
+<img width="948" height="474" alt="Screenshot 2026-12-31 192745" src="https://github.com/user-attachments/assets/4a1c28a9-21e6-4d7c-b635-ef69028e00ae" />
 
 ## Features
 - **Dashboard:** Projects, Coding Time and Inventory on one screen, with a Classic tabs view in Settings > Appearance
