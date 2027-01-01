@@ -211,7 +211,9 @@ def render_projects_widget(refreshers, hovered):
                             "gy-row-meta"
                         )
                     with ui.column().classes("gap-0 items-end"):
-                        ui.label(total).classes("gy-row-value")
+                        ui.label(total).classes("gy-row-value").style(
+                            "white-space: nowrap;"
+                        )
                         if detail:
                             ui.label(detail).classes("gy-row-meta")
                     pinned = hovered.get("pinned") == project["id"]

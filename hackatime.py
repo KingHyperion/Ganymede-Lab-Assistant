@@ -1,6 +1,6 @@
 import asyncio
 import time
-from datetime import date, datetime, timezone
+from datetime import datetime, timezone
 from urllib.parse import quote
 
 import httpx
@@ -89,7 +89,8 @@ async def fetch_project_names(api_key):
 async def fetch_project_stats(api_key, names):
     if not names:
         return {}
-    today_text = date.today().isoformat()
+    now = datetime.now().astimezone()
+    midnight = datetime(now.year, now.month, now.day).astimezone()
     async with make_client(api_key) as client:
         who = quote(await get_user(client, api_key), safe="")
         details = await api_get(
@@ -104,11 +105,15 @@ async def fetch_project_stats(api_key, names):
         async def get_today(name):
             data = await api_get(
                 client,
-                "/api/hackatime/v1/users/current/summaries",
-                {"start": today_text, "end": today_text, "project": name},
+                f"/api/v1/users/{who}/heartbeats/spans",
+                {
+                    "project": name,
+                    "start_date": midnight.isoformat(),
+                    "end_date": now.isoformat(),
+                },
             )
-            seconds = (data.get("cumulative_total") or {}).get("seconds", 0)
-            return name, int(seconds or 0)
+            spans = data.get("spans") or []
+            return name, int(sum(float(span["duration"]) for span in spans))
 
         today_results = await asyncio.gather(*(get_today(name) for name in names))
 
