@@ -144,6 +144,13 @@ def render_projects_widget(refreshers, hovered):
         for listener in hovered["listeners"]:
             listener(None)
 
+    def toggle_pin(project_id):
+        pinned = hovered.get("pinned")
+        hovered["pinned"] = None if pinned == project_id else project_id
+        for listener in hovered["listeners"]:
+            listener(project_id)
+        refresh_rows()
+
     def time_text(project):
         if not project.get("hackatime_project"):
             return "Not linked", ""
@@ -207,6 +214,14 @@ def render_projects_widget(refreshers, hovered):
                         ui.label(total).classes("gy-row-value")
                         if detail:
                             ui.label(detail).classes("gy-row-meta")
+                    pinned = hovered.get("pinned") == project["id"]
+                    pin = ui.button(icon="push_pin").props("flat round dense")
+                    pin.classes("text-purple-300" if pinned else "text-gray-500")
+                    pin.tooltip("Unpin" if pinned else "Pin to Coding Time")
+                    pin.on(
+                        "click.stop",
+                        lambda project_id=project["id"]: toggle_pin(project_id),
+                    )
 
         if len(shown) == len(projects):
             count_label.text = f"{len(projects)} projects"

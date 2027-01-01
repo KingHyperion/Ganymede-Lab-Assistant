@@ -156,12 +156,12 @@ async def get_project_stats(api_key, project_names, force=False):
 def format_duration(seconds):
     seconds = int(seconds or 0)
     hours, remainder = divmod(seconds, 3600)
-    minutes = remainder // 60
+    minutes, seconds = divmod(remainder, 60)
     if hours:
-        return f"{hours}h {minutes}m"
+        return f"{hours}h {minutes}m {seconds}s"
     if minutes:
-        return f"{minutes}m"
-    return "0m" if seconds == 0 else "<1m"
+        return f"{minutes}m {seconds}s"
+    return f"{seconds}s"
 
 
 def format_ago(iso_text):

@@ -3,13 +3,13 @@ from inventory import projects
 from store import read_settings_file, write_settings_file
 from theme import default_theme, theme_variables
 from hackatime import HackatimeError, load_key, format_duration
-from hackatime_stats import ranges, get_dashboard
+from hackatime_stats import ranges, get_dashboard, get_project, peek_project
 
 views = ["Projects", "Daily", "Languages"]
 default_goal = 60
 duration_js = (
     "(s) => { const h = Math.floor(s / 3600); const m = Math.floor((s % 3600) / 60);"
-    " return h ? h + 'h ' + m + 'm' : m + 'm'; }"
+    " const x = s % 60; return (h ? h + 'h ' : '') + (h || m ? m + 'm ' : '') + x + 's'; }"
 )
 
 
@@ -176,6 +176,18 @@ def languages_options(colors, items):
     return options
 
 
+def describe_change(total, previous, range_name):
+    if previous is None:
+        return ""
+    label = "yesterday" if range_name == "Today" else f"previous {range_name}"
+    if not previous:
+        return f"no time in {label}" if range_name != "Today" else "no time yesterday"
+    change = round((total - previous) / previous * 100)
+    if change == 0:
+        return f"same as {label}"
+    return f"{'up' if change > 0 else 'down'} {abs(change)}% vs {label}"
+
+
 def stat_card(title):
     with (
         ui.column()
@@ -185,9 +197,9 @@ def stat_card(title):
             "background: var(--gy-surface-2);"
         )
     ):
-        ui.label(title).classes("text-xs text-gray-400")
+        heading = ui.label(title).classes("text-xs text-gray-400")
         value = ui.label("-").classes("text-lg font-bold ellipsis w-full")
-    return value
+    return heading, value
 
 
 def render_hackatime_widget(refreshers, hovered):
@@ -197,7 +209,12 @@ def render_hackatime_widget(refreshers, hovered):
         "data": None,
         "message": "",
         "look": None,
+        "focus": None,
+        "project": None,
+        "note": "",
+        "request": 0,
     }
+    hovered.setdefault("pinned", None)
 
     with ui.row().classes("w-full items-center gap-2"):
         range_toggle = ui.toggle(list(ranges), value=state["range"]).props(
@@ -209,11 +226,18 @@ def render_hackatime_widget(refreshers, hovered):
         refresh_button = ui.button(icon="refresh").props("round dense flat")
         refresh_button.tooltip("Refresh")
 
+    with ui.row().classes("w-full items-center justify-between no-wrap"):
+        focus_label = ui.label("").classes("text-sm font-bold ellipsis")
+        unpin_button = ui.button("Unpin", icon="push_pin").props("flat dense no-caps")
+
     with ui.row().classes("w-full gap-2"):
-        total_label = stat_card("Total")
-        today_label = stat_card("Today")
-        streak_label = stat_card("Streak")
-        top_label = stat_card("Top project")
+        total_heading, total_label = stat_card("Total")
+        today_heading, today_label = stat_card("Today")
+        streak_heading, streak_label = stat_card("Streak")
+        top_heading, top_label = stat_card("Top project")
+    detail_label = (
+        ui.label("").classes("text-xs text-gray-400").style("min-height: 16px;")
+    )
 
     with ui.column().classes("w-full gap-1"):
         goal_label = ui.label("").classes("text-xs text-gray-400")
@@ -234,16 +258,28 @@ def render_hackatime_widget(refreshers, hovered):
             "bg-purple-600 text-white"
         )
 
-    def focused_name():
+    def focused_project():
+        if hovered["pinned"] not in [p["id"] for p in projects]:
+            hovered["pinned"] = None
+        wanted = hovered["pinned"] or hovered["id"]
         for project in projects:
-            if project["id"] == hovered["id"]:
-                return project.get("hackatime_project")
+            if project["id"] == wanted:
+                return project
         return None
+
+    def focused_name():
+        project = focused_project()
+        return project.get("hackatime_project") if project else None
 
     def draw_chart():
         chart_box.clear()
         data = state["data"]
         with chart_box:
+            if state["focus"] and state["view"] != "Projects":
+                data = state["project"]
+                if data is None:
+                    ui.label(state["note"]).classes("text-sm text-gray-400 p-3")
+                    return
             if data is None:
                 ui.label(state["message"] or "Loading...").classes(
                     "text-sm text-gray-400 p-3"
@@ -252,7 +288,8 @@ def render_hackatime_widget(refreshers, hovered):
             colors = current_colors()
             if state["view"] == "Daily":
                 days = 7 if ranges[state["range"]] in (1, 7) else 30
-                options = daily_options(colors, data["daily"], days, load_goal() * 60)
+                goal = load_goal() * 60
+                options = daily_options(colors, data["daily"], days, goal)
             else:
                 key = state["view"].lower()
                 if not data[key]:
@@ -266,29 +303,111 @@ def render_hackatime_widget(refreshers, hovered):
                     options = languages_options(colors, data[key])
             ui.echart(options).classes("w-full").style("height: 230px;")
 
-    def show():
-        data = state["data"]
-        goal = load_goal()
+    def show_cards(data):
+        headings = ["Total", "Today", "Streak", "Top project"]
+        if state["focus"]:
+            headings[3] = "Top language"
+        for label, text in zip(
+            (total_heading, today_heading, streak_heading, top_heading), headings
+        ):
+            label.text = text
         if data is None:
             for label in (total_label, today_label, streak_label, top_label):
                 label.text = "-"
-            goal_label.text = f"Daily goal: {format_duration(goal * 60)}"
+            return
+        total_label.text = format_duration(data["total"])
+        today_label.text = format_duration(list(data["daily"].values())[-1])
+        days = data["streak"]
+        streak_label.text = f"{days} {'day' if days == 1 else 'days'}"
+        top = data["languages"] if state["focus"] else data["projects"]
+        top_label.text = top[0]["name"] if top else "None"
+
+    def show():
+        overall = state["data"]
+        goal = load_goal() * 60
+        project = focused_project()
+        unpin_button.set_visibility(hovered["pinned"] is not None)
+        focus_label.text = (
+            project["name"] if state["focus"] and project else "All projects"
+        )
+        data = state["project"] if state["focus"] else overall
+        show_cards(data)
+
+        detail_label.text = ""
+        if state["focus"] and data is None:
+            detail_label.text = state["note"]
+        elif state["focus"]:
+            parts = []
+            if overall and overall["total"]:
+                share = min(round(data["total"] / overall["total"] * 100), 100)
+                parts.append(f"{share}% of your coding")
+            change = describe_change(data["total"], data["previous"], state["range"])
+            if change:
+                parts.append(change)
+            detail_label.text = " | ".join(parts)
+
+        if overall is None:
+            goal_label.text = f"Daily goal: {format_duration(goal)}"
             goal_bar.value = 0
         else:
-            today = list(data["daily"].values())[-1]
-            total_label.text = format_duration(data["total"])
-            today_label.text = format_duration(today)
-            days = data["streak"]
-            streak_label.text = f"{days} {'day' if days == 1 else 'days'}"
-            top = data["projects"]
-            top_label.text = top[0]["name"] if top else "None"
-            done = today >= goal * 60
+            today = list(overall["daily"].values())[-1]
+            done = today >= goal
             goal_label.text = (
                 f"Daily goal: {format_duration(today)} of "
-                f"{format_duration(goal * 60)}" + (" - reached!" if done else "")
+                f"{format_duration(goal)}" + (" - reached!" if done else "")
             )
-            goal_bar.value = min(today / (goal * 60), 1)
+            goal_bar.value = min(today / goal, 1)
         draw_chart()
+
+    async def load_project(request, force=False):
+        if request != state["request"]:
+            return
+        name = focused_name()
+        wanted = state["range"]
+        try:
+            data = await get_project(load_key(), name, wanted, force=force)
+            note = ""
+        except HackatimeError as error:
+            data = None
+            note = f"Hackatime: {error}"
+        except Exception:
+            data = None
+            note = "Hackatime: something unexpected went wrong."
+        if request != state["request"]:
+            return
+        state["project"] = data
+        state["note"] = note
+        show()
+
+    def update_focus():
+        project = focused_project()
+        state["request"] += 1
+        request = state["request"]
+        state["focus"] = project["id"] if project else None
+        state["project"] = None
+        state["note"] = ""
+        if project:
+            name = project.get("hackatime_project")
+            key = load_key()
+            if not name:
+                state["note"] = "Not linked to a Hackatime project."
+            elif not key:
+                state["note"] = "Add your API key in Settings > Hackatime."
+            else:
+                state["project"] = peek_project(key, name, state["range"])
+                if state["project"] is None:
+                    state["note"] = "Loading..."
+                    with timer_holder:
+                        ui.timer(0.4, lambda: load_project(request), once=True)
+        show()
+
+    def unpin():
+        hovered["pinned"] = None
+        for listener in hovered["listeners"]:
+            listener(hovered["id"])
+        for refresh in refreshers:
+            if refresh is not start_load:
+                refresh()
 
     async def load(force=False):
         key = load_key()
@@ -317,7 +436,7 @@ def render_hackatime_widget(refreshers, hovered):
     def start_load():
         state["data"] = None
         state["message"] = ""
-        show()
+        update_focus()
         with timer_holder:
             ui.timer(0.1, load, once=True)
 
@@ -343,12 +462,17 @@ def render_hackatime_widget(refreshers, hovered):
         show()
 
     async def refresh_click():
-        if await load(force=True):
+        loaded = await load(force=True)
+        if state["focus"] and focused_name() and load_key():
+            state["request"] += 1
+            await load_project(state["request"], force=True)
+        if loaded:
             ui.notify("Hackatime refreshed", color="positive")
 
     def on_hover(project_id):
-        if state["view"] == "Projects" and state["data"] is not None:
-            draw_chart()
+        project = focused_project()
+        if (project["id"] if project else None) != state["focus"]:
+            update_focus()
 
     def check_theme():
         colors = current_colors()
@@ -360,6 +484,7 @@ def render_hackatime_widget(refreshers, hovered):
     view_toggle.on_value_change(lambda e: set_view(e.value))
     goal_button.on_click(open_goal)
     refresh_button.on_click(refresh_click)
+    unpin_button.on_click(unpin)
     hovered["listeners"].append(on_hover)
 
     state["look"] = current_colors()

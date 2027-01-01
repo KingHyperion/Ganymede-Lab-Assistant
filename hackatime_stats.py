@@ -67,3 +67,83 @@ async def get_dashboard(api_key, range_name, force=False):
     data = await fetch_dashboard(api_key, range_name)
     cache[key] = (time.time(), data)
     return data
+
+
+streak_seconds = 15 * 60
+streak_history_days = 365
+
+
+def count_streak(daily):
+    values = list(daily.values())
+    if values and values[-1] < streak_seconds:
+        values = values[:-1]
+    count = 0
+    for seconds in reversed(values):
+        if seconds < streak_seconds:
+            break
+        count += 1
+    return count
+
+
+async def fetch_project(api_key, name, range_name):
+    now = datetime.now().astimezone()
+    days = ranges[range_name]
+    stats_params = {
+        "features": "projects,languages",
+        "filter_by_project": name,
+        "end_date": now.isoformat(),
+    }
+    if days:
+        first = date.today() - timedelta(days=days - 1)
+        stats_params["start_date"] = day_start(first).isoformat()
+    first_history = date.today() - timedelta(days=streak_history_days - 1)
+    span_params = {
+        "project": name,
+        "start_date": day_start(first_history).isoformat(),
+        "end_date": now.isoformat(),
+    }
+    async with make_client(api_key) as client:
+        who = quote(await get_user(client, api_key), safe="")
+        path = f"/api/v1/users/{who}/stats"
+        requests = [
+            api_get(client, path, stats_params),
+            api_get(client, f"/api/v1/users/{who}/heartbeats/spans", span_params),
+        ]
+        if days:
+            previous_first = date.today() - timedelta(days=2 * days - 1)
+            previous_params = {
+                "filter_by_project": name,
+                "total_seconds": "true",
+                "start_date": day_start(previous_first).isoformat(),
+                "end_date": (now - timedelta(days=days)).isoformat(),
+            }
+            requests.append(api_get(client, path, previous_params))
+        results = await asyncio.gather(*requests)
+    data = results[0].get("data") or {}
+    history = split_by_day(results[1].get("spans") or [], streak_history_days)
+    previous = None
+    if days:
+        previous = int(results[2].get("total_seconds") or 0)
+    return {
+        "total": int(data.get("total_seconds") or 0),
+        "streak": count_streak(history),
+        "languages": data.get("languages") or [],
+        "daily": dict(list(history.items())[-history_days:]),
+        "previous": previous,
+    }
+
+
+def peek_project(api_key, name, range_name):
+    saved = cache.get((api_key, name, range_name, date.today()))
+    if saved and time.time() - saved[0] < cache_seconds:
+        return saved[1]
+    return None
+
+
+async def get_project(api_key, name, range_name, force=False):
+    saved = peek_project(api_key, name, range_name)
+    if saved and not force:
+        return saved
+    data = await fetch_project(api_key, name, range_name)
+    cache[(api_key, name, range_name, date.today())] = (time.time(), data)
+    return data
